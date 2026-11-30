@@ -51,7 +51,7 @@ On the earlier test, the drone-relative policy gained an average of 42 arrivals 
 
 ![Per-training results on 8 new yards](media/fig_per_training.png)
 
-*(a) Arrivals. (b) Blind pointing, measured as the share of steps with the door hidden on which the camera points within 30 degrees of it. (c) Arrivals on the 199 starts with the door behind the drone. Dots show individual trainings and lines show means of three for the original-label policies. The right column, ‘sight.’, shows the line-of-sight training.*
+*(a) Arrivals. (b) Blind pointing, measured as the share of steps with the door not visible on which the camera points within 30 degrees of it. (c) Arrivals on the 199 starts with the door behind the drone. Dots show individual trainings and lines show means of three for the original-label policies. The right column, ‘sight.’, shows the line-of-sight training.*
 
 I show the expert route and both policies from above for one earlier-test start in which the drone faces away from the house and the camera sees only nearby vegetation. This is one of the 50 of 400 starts on which the drone-relative policy (training 1) arrives and the compass policy (training 1) does not, while the reverse occurs on 4 starts. Of the drone-relative landings, this one requires the largest turn from the starting heading to the door, at 169 degrees.
 
@@ -87,7 +87,7 @@ To see what the expert asks the policy to do before the door is visible, I cast 
 
 *In the demonstration with the longest stretch in which the house hides the door before it is seen (rank 1 of 616 flights on four yards), the expert label in black tracks the door bearing in gold throughout that stretch. The line-of-sight label in green (section 6) follows the route until there is a clear line of sight from the drone to the door.*
 
-On the earlier test, I found that students trained with these labels also pointed toward the hidden door. The compass students did so on 54%, 52% and 50% of hidden steps and the drone-relative students on 39%, 37% and 40%, compared with 17% for a heading independent of the door.
+On the earlier test, I found that students trained with these labels also pointed toward the door while it was not visible. The compass students did so on 54%, 52% and 50% of those steps and the drone-relative students on 39%, 37% and 40%, compared with 17% for a heading independent of the door.
 
 ## 5. Policy variants
 
@@ -119,7 +119,7 @@ I set the criteria before comparing the drone-relative recipes on the same 400 e
 
 In the first training on the line-of-sight labels, blind pointing fell from 0.39 to 0.22, but the student saw the door on 170 of 400 flights compared with 248 of 400 for the corresponding original-label training. It arrived on 28 of 400 compared with 50 of 400, with 20 gains and 42 losses on the paired starts (p = 0.007), and its arrival count was below the range of 33 to 57 across the three original-label trainings.
 
-Among the 370 starts in which the door was initially hidden, the student scanned 6.3 of 12 heading bins before it first saw the door, compared with 5.1–5.6 bins across the original-label trainings. Blind pointing on those starts fell to 0.22 from 0.37–0.42, and the student saw the door on 140 starts compared with 197–218. I have yet to establish why it sees the door less often.
+Among the 370 starts where the door was not in the first camera frame, the student scanned 6.3 of 12 heading bins before it first saw the door, compared with 5.1–5.6 bins across the original-label trainings. Blind pointing on those starts fell to 0.22 from 0.37–0.42, and the student saw the door on 140 starts compared with 197–218. I have yet to establish why it sees the door less often.
 
 ## 7. Limits and planned work
 
@@ -143,7 +143,7 @@ After the RSS submission, I plan to test a fixed commit-then-descend rule on the
 
 ## Status and dependencies
 
-Code for these experiments is being added (see commits).
+The code for the experiments added on 30 November is in [`experiments_1130/`](experiments_1130/), with a manifest ([`MANIFEST.md`](experiments_1130/MANIFEST.md)) that lists each file, what it does and which result it backs, and a log of the path substitutions made for publication ([`SANITIZE_LOG.md`](experiments_1130/SANITIZE_LOG.md)): `relabel/` (line-of-sight yaw labels, concept-mask flags, observation-aware relabelling), `teacher/` (the trainers, the observation-aware expert and its checks), `baselines/` (detect-then-search and the commit-then-descend rule), `eval/` (facing-start sets and frame sheets), `analysis/` (scoring and turning analyses) and `chain/` (the run scheduler's generator).
 
 FLAMBE is an active research project, and the repository contains research-grade code for simulation only. Helper modules shared by the expert, policy and evaluation code are in `common/`. Nothing runs without the generated splat yards and the two external projects below.
 
