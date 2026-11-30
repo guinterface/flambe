@@ -8,8 +8,6 @@ I generate the yards procedurally in Blender. Each yard has its own house, lot a
 
 ![The privileged-state expert flying through a simulated yard](media/expert.gif)
 
-![Pipeline: procedural yards, Gaussian-splat reconstruction, privileged expert, camera student trained by imitation, closed-loop test on unseen yards](media/fig_system.png)
-
 I train the camera policy by imitation using DAgger. The expert relabels the states that the student itself visits during training. The student sees the camera and onboard motion only: body velocity and yaw change, with no position and no door coordinate. I evaluate it closed-loop, from fixed sets of starting positions, in yards it never trained on.
 
 ## Results so far (simulation, preliminary)
@@ -44,8 +42,6 @@ One start on that yard, flown by each policy (tracks drawn from above; obstacles
 **3. "Out of view" mostly means the line of sight is blocked.** Along the expert's own 5.4 million flight steps, the door is out of view 55.7% of the time. On 43.1% of steps something blocks the line of sight to the door, on 7.8% it is above or below the frame, and on only 4.7% it is behind or beside the drone. 94.9% of starts begin with the door out of view. The expert's yaw command also turns the camera toward the door even through a wall, so the demonstrations show a bearing that the camera cannot see.
 
 ![Where the door is along the expert's demonstration steps](media/fig_door_visibility.png)
-
-![Top view of one start. (a) The expert's yaw label points at the door through the house. (b) A sightline-aware label looks along the route until the door can be seen.](media/fig_sightline.png)
 
 **4. Doing well on training yards does not predict generalization.** On the yards it trained on (16 yards, 800 held-out starts), the compass policy is better: 415 and 260 arrivals against 190 and 79 for the drone-relative policy (seeds 0 and 1). On new yards the order reverses. The gap between seen and unseen yards is large. Take 650 starts on 13 yards. A compass policy trained on those yards reaches the door on 313 of them. The same recipe trained on 10 other yards reaches it on 15 (paired 303 to 5, ahead on 13 of 13 yards). The second policy also trained on fewer yards, so this does not separate seeing the yard from the size of the training set.
 
