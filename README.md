@@ -4,7 +4,7 @@ In FLAMBE, we study how a drone can find and land at the front door of an unseen
 
 ![One start on a new yard, top-down](media/fig_yard_topdown.png)
 
-*The expert route and both policies from one earlier-test start on a new yard, on which the drone-relative policy reaches the door and the compass policy does not. The side panels show the scene from the flight's own poses, as the policy's camera saw it.*
+*The expert route and both policies from one earlier-test start on a new yard, on which the drone-relative policy reaches the door and the compass policy does not. The side panels show the scene from the flight's own poses, as the policy's camera saw it. The top view is drawn from the yard's ground-truth geometry (north to the right).*
 
 ![The student policy](media/fig_architecture.png)
 
