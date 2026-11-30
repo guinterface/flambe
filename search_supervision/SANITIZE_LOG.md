@@ -1,4 +1,4 @@
-# github_stage_1130 sanitize log
+# search_supervision sanitize log
 
 Placeholders: `${FLAMBE_ROOT}` (= the flambe repo root), `${FLAMBE_SCRATCH}`, `${FLAMBE_DATA}`, `${HOME}`, `${TMPDIR}`. In Python, path variables passed to open() use
 `__import__("os").environ.get("FLAMBE_ROOT", "/path/to/flambe")` (single-expression form, so no import line was added); placeholders inside Python strings that are
@@ -228,3 +228,13 @@ shell text written into generated launchers stay literal `${...}`. Every .py cop
 
 ## eval/mk_facing_v1.py (added by the worker after the stage)
 - "Crab 1" -> "Reviewer 1" (2). No paths needed changing (container paths only).
+
+## ../eval/gate2_multi_kt_gc.py (repository root eval/; staged as _to_repo_root_eval/gate2_multi_kt_gc.py)
+- `Crab 1` -> `Reviewer 1` (2)
+- `Path("/workspace/FiGS-Standalone/3dgs/workspace")` -> `Path(os.path.join(FLAMBE_TERRA, "FiGS-Standalone", "3dgs", "workspace"))` (1)
+- `open("/workspace/FiGS-Standalone/configs/frame/carl.json")` -> `open(os.path.join(FLAMBE_TERRA, "FiGS-Standalone", "configs", "frame", "carl.json"))` (1)
+- `score.SY = "/workspace/synth_yards"` -> `score.SY = FLAMBE_YARDS` (1)
+- `sys.path.insert(0, "/workspace/terra/s10")` -> `sys.path[:0] = [*LOCAL_MODULE_PATHS, os.path.join(FLAMBE_TERRA, "s10")]` (2)
+- added after the module's own sys.path line: the public-repo path block of common/gate2_multi.py (REPO_ROOT, FLAMBE_ROOT, FLAMBE_YARDS, FLAMBE_TERRA, FLAMBE_GATE2, LOCAL_MODULE_PATHS)
+- Left as is: 2 docstring lines naming the container path /workspace/terra/flambe_eval/gate2_multi.py (a mount target, not a user path).
+- Must live at the repository root eval/: REPO_ROOT is the parent of its own folder.

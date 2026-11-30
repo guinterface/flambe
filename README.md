@@ -1,8 +1,14 @@
 # FLAMBE: Flight via Learned Active Monocular Bearing Estimation
 
-In FLAMBE, we study how a drone can find and land at the front door of an unseen house when its inputs are limited to one forward camera and onboard estimates of body velocity and yaw rate, and it flies without GPS, a map or the door coordinates. During training, the expert has access to the yard geometry and door location, which allows us to train a camera policy by imitation and then evaluate it at new houses to measure which expert behaviors the policy learns and which transfer to new yards.
+In FLAMBE, we study how a drone can find and land at the front door of an unseen house when it flies without GPS, a map or the door coordinates and its inputs are limited to one forward camera and onboard estimates of body velocity and yaw rate. A camera policy is trained by imitation of an expert that has access to the yard geometry and door location, and because the set of scanned building entrances is small, the transfer study is conducted on 41 generated training yards and 8 held-out yards, which the simulator renders as Gaussian splats at the drone's camera pose during closed-loop flight. In the earlier test, in which the starting headings were spread around the circle, the policies that command velocity in the drone's own frame arrived at the door on 50, 33 and 57 of 400 starts across three trainings, compared with 4, 6 and 4 for the policies that command it in the compass frame, with most drone-relative arrivals coming from starts in which the door was out of view in the first camera frame. Because the expert's yaw label points toward the door even on the 43.1% of demonstration steps where something blocks the line of sight, we also trained a student on a line-of-sight label, which pointed toward the hidden door less often but saw the door on fewer flights and arrived on 28 of 400 starts, compared with 50 for the corresponding original-label training.
 
-We use Gaussian-splat reconstructions of scanned building entrances and generated yards in the simulator. Because the set of scanned scenes is small, we conduct the transfer study on 41 generated training yards and 8 held-out yards, with the simulator rendering the splat at the drone's camera pose during closed-loop flight in both settings.
+![One start on a new yard, top-down](media/fig_yard_topdown.png)
+
+*The expert route and both policies from one earlier-test start on a new yard, on which the drone-relative policy reaches the door and the compass policy does not. The side panels show the scene from the flight's own poses, as the policy's camera saw it.*
+
+![The student policy](media/fig_architecture.png)
+
+*Each of the four camera frames is encoded by a frozen DINOv2 ViT-S/14, and from a shared layer a concept head predicts geometric targets for the current frame while a policy head outputs a chunk of future actions. The privileged expert labels both heads during training.*
 
 ## Contents
 
@@ -12,7 +18,12 @@ We use Gaussian-splat reconstructions of scanned building entrances and generate
 4. [Expert labels and visibility](#4-expert-labels-and-visibility)
 5. [Policy variants](#5-policy-variants)
 6. [Line-of-sight yaw labels](#6-line-of-sight-yaw-labels)
-7. [Limits and planned work](#7-limits-and-planned-work)
+7. [Limits](#7-limits)
+- [Quick start](#quick-start)
+- [Repository layout](#repository-layout)
+- [Citation](#citation)
+- [Status and dependencies](#status-and-dependencies)
+- [License](#license)
 
 ## 1. Reconstructed real scenes
 
@@ -30,15 +41,13 @@ We generate yards in Blender, giving each yard its own house, lot, vegetation, m
 
 We train the student with DAgger, using the expert to label the states the student visits during flight. At test time, the student receives four camera frames covering the last 1.5 s, along with its body velocity and yaw rate.
 
-![The student policy](media/fig_architecture.png)
-
-*The frames at left show the splat renders the policy received, each encoded by a frozen DINOv2 ViT-S/14. From a shared layer, the concept head predicts 17 geometric targets for the current frame, including the door direction, distance and visibility, as well as a coarse depth grid. The policy head outputs a chunk of 20 future actions with five values per action, comprising forward and lateral velocity, height offset, yaw error and a descent flag. The privileged expert labels both heads during training.*
+In the method figure at the top of this page, the frames at left show the splat renders the policy received, each encoded by a frozen DINOv2 ViT-S/14. From a shared layer, the concept head predicts 17 geometric targets for the current frame, including the door direction, distance and visibility, as well as a coarse depth grid. The policy head outputs a chunk of 20 future actions with five values per action, comprising forward and lateral velocity, height offset, yaw error and a descent flag. The privileged expert labels both heads during training.
 
 We train on 41 yards and evaluate on the same 50 fixed starts per yard on 8 held-out yards excluded from training and tuning. We count an arrival if, before any contact and at least 3 s before the time budget expires, the drone spends 0.5 s within 0.5 m of the landing point in front of the door while staying below 1.5 m above it and slower than 0.2 m/s. To verify the arrivals, we recompute counts from stored flights with a scorer independent of the training code and inspect the frames from the arrivals.
 
 ## 3. Results on new yards
 
-For the facing-start test, we retain the same 8 held-out yards and 400 start positions and evaluate the same policies with the drone initially facing the door, as it usually would in deployment. We turn most starting headings toward the door and retain the earlier heading for some starts, with the main result based on the 175 starts that face the door with a clear line of sight. We will also report results for the 225 harder search starts in which the house, vegetation or another object blocks that line of sight. Scoring begins on November 30, and facing-start scores are pending.
+For the facing-start test, we retain the same 8 held-out yards and 400 start positions and evaluate the same policies with the drone initially facing the door, as it usually would in deployment. We turn most starting headings toward the door and retain the earlier heading for some starts, with the main result based on the 175 starts that face the door with a clear line of sight. The other 225 are harder search starts, in which the house, vegetation or another object blocks that line of sight.
 
 In the earlier test, we spread the headings around the circle, placing the door behind the drone on 199 of 400 starts, to its side on 122, in front but blocked on 49, and in view on 30. On these starts, we compared policies whose only difference was the frame of the velocity command, either compass (north, east) or drone-relative (forward, left).
 
@@ -53,11 +62,9 @@ Across those starts, the drone-relative policy gained an average of 42 arrivals 
 
 *(a) Arrivals. (b) Blind pointing, measured as the share of steps where something blocks the line of sight to the door on which the camera points within 30 degrees of it. (c) Arrivals on the 199 starts with the door behind the drone. Dots show individual trainings and lines show means of three for the original-label policies. The right column, ‘sight.’, shows the line-of-sight training.*
 
-The top-down view follows the expert route and both policies from an earlier-test start in which the drone faces away from the house and the camera sees only nearby vegetation. This is one of the 50 of 400 on which the drone-relative policy (training 1) arrives and the compass policy (training 1) does not, with the reverse occurring on 4 starts. Of the drone-relative landings, this one requires the largest turn from the starting heading to the door, at 169 degrees.
+The top-down view at the top of this page follows the expert route and both policies from an earlier-test start in which the drone faces away from the house and the camera sees only nearby vegetation. This is one of the 50 of 400 on which the drone-relative policy (training 1) arrives and the compass policy (training 1) does not, with the reverse occurring on 4 starts. Of the drone-relative landings, this one requires the largest turn from the starting heading to the door, at 169 degrees.
 
-![One start on a new yard, top-down](media/fig_yard_topdown.png)
-
-*The side panels at t = 6.0, 9.0 and 19.0 s are rendered from the same scene at the flight's own poses, as the policy's camera saw them, with the house in view and the door hidden. The last panel is the frame stored from the flight at the door (t = 35.5 s).*
+In that figure, the side panels at t = 6.0, 9.0 and 19.0 s are rendered from the same scene at the flight's own poses, as the policy's camera saw them, with the house in view and the door hidden. The last panel is the frame stored from the flight at the door (t = 35.5 s).
 
 | drone-relative | compass frame |
 |---|---|
@@ -121,15 +128,23 @@ In the first training on the line-of-sight labels, blind pointing fell from 0.39
 
 Among the 370 starts where the door was not visible in the first camera frame (outside the frame or blocked), the student scanned 6.3 of 12 heading bins before it first saw the door, compared with 5.1–5.6 bins across the original-label trainings. Although blind pointing on those starts fell to 0.22 from 0.37–0.42, the student saw the door on 140 starts compared with 197–218, and the reason for the lower sighting count remains open.
 
-## 7. Limits and planned work
+## 7. Limits
 
 We have conducted all flights to date in simulation, using one generator family of yards and a small set of reconstructed real scenes. On the earlier new-yard test, arrival rates were 8 to 14% for the drone-relative policy and 1 to 1.5% for the compass policy, with fewer landings and frequent contacts. Both policies receive body velocity and yaw rate alongside the camera images.
 
-Alongside facing-start scoring, we plan to start the second line-of-sight training on November 30 and review it on December 1. We also plan to begin training a version on November 30 that masks the auxiliary head's door targets until the door is seen, with a second training on December 2.
+For the expert that searches unexplored space using only what the camera has seen, we have checked whether moving the door changes its behavior. The check is possible on 37 of the 41 yards, and on the 10 of those 37 checked so far, the expert's behavior stayed the same when the door was moved.
 
-For the expert that searches unexplored space using only what the camera has seen, we have checked whether moving the door changes its behavior. The check is possible on 37 of the 41 yards, and on the 10 of those 37 checked so far, the expert's behavior stayed the same when the door was moved. If the checks pass, the first training begins the night of December 1. For the detector-plus-search baseline, we check the off-the-shelf door detector on December 1, and if the check passes, the baseline flies with a scripted scan on December 3.
+Status: simulation study in progress; the facing-start test, further trainings and the observation-aware expert are being run.
 
-After the RSS submission, we plan to test a fixed commit-then-descend rule on the existing policies and extend the evaluation to 12 further yards with a third training per arm. We then plan to test a second family of generated scenes and, if hardware is available, run the same comparison with a real quadrotor at real entrances.
+## Quick start
+
+The quickstart reproduces one row of the new-yard test, in which one trained policy is flown from the 50 test starts of one new yard and scored with the project's success rule. It relies on the two external projects listed under [Status and dependencies](#status-and-dependencies), on yard and test-protocol data that are not included in the repository, and on the scoring loop with track logging, all of which are set up as described in [QUICKSTART.md](QUICKSTART.md). Once these are in place, one model is scored on one yard with a single command:
+
+```bash
+YARD=syn_208
+SEED=0 KEEP_TRACKS=1 LOG_CMD=1 python3 $FLAMBE_ROOT/policy/lead_g2_dagger_78v13j_st.py check \
+    $FLAMBE_GATE2  /path/to/student_s0_dag.pt  ids_n50_${YARD}_d4.json  out/eval_${YARD}  8
+```
 
 ## Repository layout
 
@@ -138,12 +153,24 @@ After the RSS submission, we plan to test a fixed commit-then-descend rule on th
 | [`yards/`](yards/) | Blender yard and house generator, including `yardgen/`, `yardgen_v2.py`, `audit_yards.py`, and `preview_sheet.py`. |
 | [`expert/`](expert/) | Privileged-state expert and goal specifications. |
 | [`policy/`](policy/) | DAgger camera student and expert relabelling. |
-| [`eval/`](eval/) | Door-reach and off-axis evaluation, scoring, and the launcher script. |
+| [`eval/`](eval/) | Door-reach and off-axis evaluation, scoring, and the launcher script, including `gate2_multi_kt_gc.py`, the scoring loop with track logging used for the new-yard scorings. |
 | [`common/`](common/) | Shared helpers: yard loading, the base expert, students, scoring and collision checks. |
+| [`search_supervision/`](search_supervision/) | Code for the search-supervision experiments: `relabel/` (line-of-sight yaw labels, concept-mask flags, observation-aware relabelling), `teacher/` (the trainers, the observation-aware expert and its checks), `baselines/` (detect-then-search and the commit-then-descend rule), `eval/` (facing-start sets and frame sheets), `analysis/` (scoring and turning analyses) and `chain/` (the run scheduler's generator), with a manifest ([`MANIFEST.md`](search_supervision/MANIFEST.md)) and a log of the path substitutions made for publication ([`SANITIZE_LOG.md`](search_supervision/SANITIZE_LOG.md)). |
+
+## Citation
+
+```bibtex
+@misc{flambe2026,
+  title        = {When Does Privileged Supervision Impair Aerial Search?},
+  author       = {FLAMBE authors},
+  year         = {2026},
+  howpublished = {\url{https://github.com/guinterface/flambe}}
+}
+```
 
 ## Status and dependencies
 
-We keep the code for the experiments added on 30 November in [`experiments_1130/`](experiments_1130/), alongside a manifest ([`MANIFEST.md`](experiments_1130/MANIFEST.md)) that lists each file, what it does and which result it backs, and a log of the path substitutions made for publication ([`SANITIZE_LOG.md`](experiments_1130/SANITIZE_LOG.md)). The directory includes `relabel/` (line-of-sight yaw labels, concept-mask flags, observation-aware relabelling), `teacher/` (the trainers, the observation-aware expert and its checks), `baselines/` (detect-then-search and the commit-then-descend rule), `eval/` (facing-start sets and frame sheets), `analysis/` (scoring and turning analyses) and `chain/` (the run scheduler's generator).
+We keep the code for the experiments added on 30 November in [`search_supervision/`](search_supervision/), alongside a manifest ([`MANIFEST.md`](search_supervision/MANIFEST.md)) that lists each file, what it does and which result it backs, and a log of the path substitutions made for publication ([`SANITIZE_LOG.md`](search_supervision/SANITIZE_LOG.md)). The directory includes `relabel/` (line-of-sight yaw labels, concept-mask flags, observation-aware relabelling), `teacher/` (the trainers, the observation-aware expert and its checks), `baselines/` (detect-then-search and the commit-then-descend rule), `eval/` (facing-start sets and frame sheets), `analysis/` (scoring and turning analyses) and `chain/` (the run scheduler's generator).
 
 FLAMBE is an active research project whose repository contains research-grade code for simulation only, with the helper modules shared by the expert, policy and evaluation code in `common/`. Running the code requires the generated splat yards and the two external projects below.
 

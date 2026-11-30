@@ -1,4 +1,4 @@
-# github_stage_1130 manifest
+# search_supervision manifest
 
 49 staged files. Sources are unchanged; staged copies are sanitized (see SANITIZE_LOG.md). md5 = first 8 hex chars of md5sum.
 
@@ -54,3 +54,8 @@
 | chain/mk_chain_v26o_v12.py | ${FLAMBE_ROOT}/research/01_docs/think_1129/v26o_1130/mk_chain_v26o_v12.py | 5aadd995 | c1d67455 | Generator: chain_v3_mon_v26o6e.sh from v26o6d (skip a step done in either previous chain; DRY lists the skipped set). | Chain v26o6e (orchestration) |
 | chain/hash_scan_v2.py | ${FLAMBE_ROOT}/research/01_docs/think_1129/v26o_1130/hash_scan_v2.py | 8deaf9d0 | 8deaf9d0 | Quote-aware scan for shell comments that contain code (launcher lint). | Launcher lint (DRY rule) |
 | eval/mk_facing_v1.py | ${FLAMBE_ROOT}/research/01_docs/think_1130/mk_facing_v1.py | df8005a0 | f86018b5 | Facing-set files: starts.json copies with yaw = bearing to the door, F272 start classes on the facing set, mix_ids_v1.json (M, H, H') | Facing / mixed test sets (FACING_SET_BAR) |
+
+## Outside this folder: eval/gate2_multi_kt_gc.py (repository root eval/, Lead 13:14)
+| staged path | source path | source md5 | staged md5 | what it does | backs |
+|---|---|---|---|---|---|
+| ../eval/gate2_multi_kt_gc.py (staged as _to_repo_root_eval/) | ${FLAMBE_ROOT}/research/01_docs/score_1121/gate2_multi_kt_gc.py | c03c35eb | 37cc2abd | The new-yard scoring flight loop: gate2_multi with KEEP_TRACKS (every track kept) and LOG_CMD (commands GC saved); import it as gate2_multi | Every new-yard scoring (d4 and facing sets) |
