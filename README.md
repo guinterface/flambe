@@ -84,7 +84,7 @@ We evaluated the policies on 359 starts in rotated copies of yards with the door
 |---|---|
 | ![drone-relative policy on a turned copy of a training-family yard](media/rot_body_syn_001_rot180_v2s0_003.gif) | ![compass-frame policy from the same start](media/rot_lh_syn_001_rot180_v2s0_003.gif) |
 
-On 800 held-out starts in the training yards, the compass trainings arrived on 415 and 260 starts, compared with 190 and 79 for the drone-relative trainings. When we evaluated compass policies on the same 650 starts across 13 yards, the policy trained on those yards arrived on 313 starts, whereas the same recipe trained on 10 other yards arrived on 15.
+On 800 held-out starts in the training yards, the compass trainings arrived on 415 and 260 starts, compared with 190 and 79 for the drone-relative trainings. When we evaluated compass policies on the same 650 starts across 13 yards, the policy trained on those yards arrived on 313 starts, whereas the same recipe trained on 10 other yards arrived on 15. The number of training yards does not explain this gap, because on the 3 yards that both policies trained on, the 10-yard policy was not worse (115 against 102 of 150 starts, p = 0.085).
 
 ## 4. Expert labels and visibility
 
